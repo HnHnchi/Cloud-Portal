@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Portal — Sign In</title>
+<meta name="description" content="Research Cloud Portal — Launch and manage virtual machines for computation">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg: #fdf2f8;
+  --card-bg: rgba(255,255,255,0.85);
+  --card-border: rgba(236,72,153,0.15);
+  --text: #1f2937;
+  --text-muted: #6b7280;
+  --accent: #ec4899;
+  --accent-hover: #db2777;
+  --accent-light: #fce7f3;
+  --input-border: #f3d1e5;
+  --input-bg: #fff;
+  --flash-bg: #fee2e2;
+  --flash-text: #991b1b;
+  --star-color: #fbbf24;
+}
+
+.dark {
+  --bg: #0f0a1a;
+  --card-bg: rgba(30,20,50,0.85);
+  --card-border: rgba(236,72,153,0.25);
+  --text: #f3e8ff;
+  --text-muted: #a78bfa;
+  --accent: #f472b6;
+  --accent-hover: #ec4899;
+  --accent-light: rgba(236,72,153,0.15);
+  --input-border: rgba(168,85,247,0.3);
+  --input-bg: rgba(15,10,30,0.6);
+  --flash-bg: rgba(220,38,38,0.2);
+  --flash-text: #fca5a5;
+  --star-color: #fbbf24;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh;
+  overflow: hidden;
+  transition: background 0.5s ease;
+}
+
+/* Animated gradient background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(251,191,36,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.12) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, rgba(168,85,247,0.08) 0%, transparent 50%);
+  animation: bgShift 8s ease-in-out infinite alternate;
+  z-index: 0;
+}
+@keyframes bgShift {
+  0% { opacity: 0.6; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Floating stars */
+.star {
+  position: fixed;
+  color: var(--star-color);
+  font-size: 14px;
+  opacity: 0;
+  animation: floatStar linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes floatStar {
+  0% { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-10vh) rotate(360deg); }
+}
+
+.card {
+  position: relative; z-index: 1;
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  padding: 48px 40px;
+  width: 400px;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08),
+              0 0 0 1px rgba(236,72,153,0.05);
+  animation: cardIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.logo-area {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.logo-icon {
+  font-size: 42px;
+  display: block;
+  margin-bottom: 10px;
+  animation: bowBounce 2s ease-in-out infinite;
+}
+@keyframes bowBounce {
+  0%,100% { transform: rotate(-3deg) scale(1); }
+  50% { transform: rotate(3deg) scale(1.05); }
+}
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.4s;
+}
+.subtitle {
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 300;
+  transition: color 0.4s;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--accent-light);
+  border: none;
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.3s, background 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
+
+label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 6px;
+  transition: color 0.4s;
+}
+input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: 'Outfit', sans-serif;
+  margin-bottom: 18px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.4s, color 0.4s;
+}
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(236,72,153,0.1);
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--accent), #a855f7);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(236,72,153,0.3);
+}
+button[type="submit"]:active { transform: translateY(0); }
+
+/* Shimmer effect on button */
+button[type="submit"]::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: btnShimmer 3s ease-in-out infinite;
+}
+@keyframes btnShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.flash {
+  background: var(--flash-bg);
+  color: var(--flash-text);
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  animation: shakeIn 0.5s ease;
+  transition: background 0.4s, color 0.4s;
+}
+@keyframes shakeIn {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.bow-decor {
+  position: absolute;
+  font-size: 28px;
+  opacity: 0.5;
+  animation: bowFloat 4s ease-in-out infinite;
+}
+.bow-decor.tl { top: -14px; left: -10px; animation-delay: 0s; }
+.bow-decor.br { bottom: -14px; right: -10px; animation-delay: 2s; transform: scaleX(-1); }
+@keyframes bowFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating stars background -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const symbols = ['✦','⋆','✧','★','☆','✩'];
+  for(let i = 0; i < 20; i++){
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (8 + Math.random()*14) + 'px';
+    s.style.animationDuration = (6 + Math.random()*10) + 's';
+    s.style.animationDelay = Math.random()*8 + 's';
+    document.body.appendChild(s);
+  }
+  // Theme persistence
+  if(localStorage.getItem('theme')==='dark') document.body.classList.add('dark');
+});
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+</script>
+
+<div class="card">
+  <span class="bow-decor tl">🎀</span>
+  <span class="bow-decor br">🎀</span>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+  <div class="logo-area">
+    <span class="logo-icon">☁️</span>
+    <h1>Research Cloud Portal</h1>
+    <p class="subtitle">Sign in with your OpenNebula credentials</p>
+  </div>
+  {% for msg in get_flashed_messages() %}
+  <div class="flash">{{ msg }}</div>
+  {% endfor %}
+  <form method="POST">
+    <label for="username">Username</label>
+    <input id="username" name="username" placeholder="alice" required autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="submit">✨ Sign in</button>
+  </form>
+</div>
+</body></html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Portal — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#fdf2f8;--card:#fff;--card-border:rgba(236,72,153,.12);--text:#1f2937;--muted:#6b7280;
+  --accent:#ec4899;--accent2:#a855f7;--accent-light:#fce7f3;--input-bg:#fff;--input-border:#f3d1e5;
+  --topbar:linear-gradient(135deg,#ec4899,#a855f7);--terminal-bg:#1a1025;--terminal-text:#e9d5ff;
+  --success-bg:#d1fae5;--success-text:#065f46;--warn-bg:#fef3c7;--warn-text:#92400e;
+  --err-bg:#fee2e2;--err-text:#991b1b;--done-bg:#f3f4f6;--done-text:#6b7280;
+  --shadow:0 4px 24px rgba(0,0,0,.06);--star:#fbbf24;
+}
+.dark {
+  --bg:#0f0a1a;--card:rgba(25,15,45,.85);--card-border:rgba(168,85,247,.2);--text:#f3e8ff;--muted:#a78bfa;
+  --accent:#f472b6;--accent2:#c084fc;--accent-light:rgba(236,72,153,.12);--input-bg:rgba(15,10,30,.6);
+  --input-border:rgba(168,85,247,.3);--topbar:linear-gradient(135deg,#be185d,#7c3aed);
+  --terminal-bg:#0a0612;--terminal-text:#c4b5fd;
+  --success-bg:rgba(16,185,129,.15);--success-text:#6ee7b7;--warn-bg:rgba(251,191,36,.12);--warn-text:#fde68a;
+  --err-bg:rgba(239,68,68,.15);--err-text:#fca5a5;--done-bg:rgba(255,255,255,.05);--done-text:#9ca3af;
+  --shadow:0 4px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);transition:background .4s,color .4s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(251,191,36,.06) 0%,transparent 50%),
+  radial-gradient(ellipse at 80% 20%,rgba(236,72,153,.1) 0%,transparent 50%),
+  radial-gradient(ellipse at 50% 80%,rgba(168,85,247,.06) 0%,transparent 50%);
+  animation:bgPulse 8s ease-in-out infinite alternate}
+@keyframes bgPulse{0%{opacity:.5}100%{opacity:1}}
+
+.star{position:fixed;color:var(--star);opacity:0;animation:floatStar linear infinite;pointer-events:none;z-index:0}
+@keyframes floatStar{0%{opacity:0;transform:translateY(100vh) rotate(0)}10%{opacity:.5}90%{opacity:.5}100%{opacity:0;transform:translateY(-10vh) rotate(360deg)}}
+
+.topbar{background:var(--topbar);color:#fff;padding:16px 32px;display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(10px);box-shadow:0 2px 20px rgba(0,0,0,.1)}
+.topbar h1{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar a,.topbar button{color:rgba(255,255,255,.85);font-size:13px;text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;transition:color .2s}
+.topbar a:hover,.topbar button:hover{color:#fff}
+.theme-btn{background:rgba(255,255,255,.15)!important;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .3s,background .3s!important}
+.theme-btn:hover{transform:rotate(20deg) scale(1.1);background:rgba(255,255,255,.25)!important}
+
+.main{max-width:1100px;margin:28px auto;padding:0 24px;position:relative;z-index:1}
+.flash{background:var(--accent-light);color:var(--accent);padding:12px 18px;border-radius:14px;margin-bottom:20px;font-size:13px;font-weight:500;
+  animation:slideDown .4s cubic-bezier(.16,1,.3,1);border:1px solid var(--card-border);transition:background .4s,color .4s}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+h2{font-size:16px;font-weight:600;margin-bottom:18px;color:var(--text);display:flex;align-items:center;gap:8px;transition:color .4s}
+.card{background:var(--card);backdrop-filter:blur(12px);border-radius:20px;padding:28px;margin-bottom:28px;
+  border:1px solid var(--card-border);box-shadow:var(--shadow);animation:cardUp .5s cubic-bezier(.16,1,.3,1) both;
+  transition:background .4s,border-color .4s,box-shadow .4s}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}
+@keyframes cardUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:500;transition:color .4s}
+input,select,textarea{width:100%;padding:10px 14px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);
+  border-radius:12px;font-size:13px;font-family:'Outfit',sans-serif;outline:none;transition:all .3s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(236,72,153,.1)}
+textarea{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12px;min-height:100px}
+
+.btn{padding:10px 20px;border:none;border-radius:12px;font-size:13px;cursor:pointer;font-weight:600;font-family:'Outfit',sans-serif;
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(236,72,153,.3)}
+.btn-primary::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shimmer 3s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;padding:6px 14px;font-size:12px}
+.btn-danger:hover{box-shadow:0 4px 15px rgba(239,68,68,.3)}
+.btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.btn-success:hover{box-shadow:0 4px 15px rgba(16,185,129,.3)}
+.btn-outline{background:transparent;border:1.5px solid var(--accent);color:var(--accent);padding:6px 14px;font-size:12px}
+.btn-outline:hover{background:var(--accent-light)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 14px;color:var(--muted);font-weight:500;border-bottom:2px solid var(--card-border);transition:color .4s}
+td{padding:12px 14px;border-bottom:1px solid var(--card-border);vertical-align:top;transition:border-color .4s}
+tr{transition:background .2s}
+tr:hover td{background:var(--accent-light)}
+
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px}
+.RUNNING{background:var(--success-bg);color:var(--success-text)}
+.PENDING,.INIT,.BOOT,.PROLOG{background:var(--warn-bg);color:var(--warn-text);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.DONE{background:var(--done-bg);color:var(--done-text)}
+.POWEROFF,.STOPPED,.FAIL{background:var(--err-bg);color:var(--err-text)}
+
+.ip-chip{background:var(--accent-light);color:var(--accent);padding:3px 10px;border-radius:8px;font-size:12px;font-family:'JetBrains Mono',monospace;transition:background .4s,color .4s}
+.task-box{background:var(--terminal-bg);color:var(--terminal-text);border-radius:12px;padding:14px;font-family:'JetBrains Mono',monospace;
+  font-size:12px;white-space:pre-wrap;max-height:180px;overflow-y:auto;margin-top:8px;min-height:40px;border:1px solid rgba(168,85,247,.15);transition:all .4s}
+.task-running{color:#fbbf24;animation:pulse 1.5s infinite}.task-done{color:#34d399}.task-error{color:#f87171}
+
+details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;padding:6px 0;user-select:none;transition:color .3s}
+details summary:hover{color:var(--accent2)}
+details[open] summary{margin-bottom:12px}
+
+.empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+.setup-box{margin-bottom:14px;padding:12px;border:1.5px solid var(--card-border);border-radius:14px;background:var(--accent-light);transition:all .4s}
+.setup-label{font-size:11px;color:var(--accent);font-weight:700;display:block;margin-bottom:6px}
+
+.gpu-tag{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#78350f;
+  padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.5px}
+
+.download-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px}
+.env-select{margin-bottom:10px}
+</style>
+</head>
+<body>
+<script>
+if(localStorage.getItem('theme')==='dark') document.body.classList.add('dark');
+// Floating stars
+document.addEventListener('DOMContentLoaded',()=>{
+  const sym=['✦','⋆','✧','★','☆','✩','💫'];
+  for(let i=0;i<15;i++){const s=document.createElement('span');s.className='star';
+    s.textContent=sym[Math.floor(Math.random()*sym.length)];s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(8+Math.random()*12)+'px';s.style.animationDuration=(8+Math.random()*12)+'s';
+    s.style.animationDelay=Math.random()*10+'s';document.body.appendChild(s)}
+});
+function toggleTheme(){document.body.classList.toggle('dark');
+  localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light')}
+</script>
+
+<div class="topbar">
+  <h1>🎀 Research Cloud Portal ✨</h1>
+  <div class="topbar-right">
+    <span>Signed in as <strong>{{ user }}</strong></span>
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle night mode">🌙</button>
+    <a href="/logout">Sign out</a>
+  </div>
+</div>
+
+<div class="main">
+{% for msg in get_flashed_messages() %}<div class="flash">✨ {{ msg }}</div>{% endfor %}
+
+<!-- LAUNCH VM CARD -->
+<div class="card" id="launch-card">
+  <h2>🚀 Launch a Virtual Machine</h2>
+  <form method="POST" action="/launch" id="launch-form">
+    <div class="grid">
+      <div><label for="vm_name">VM Name</label><input id="vm_name" name="vm_name" placeholder="{{ user }}-vm-1"></div>
+      <div><label for="image_id">OS Image</label>
+        <select id="image_id" name="image_id">{% for img in images %}<option value="{{ img.id }}">{{ img.name }}</option>{% endfor %}</select>
+      </div>
+      <div><label for="network_id">Network</label>
+        <select id="network_id" name="network_id">{% for net in networks %}<option value="{{ net.id }}" {% if net.id == "5" %}selected{% endif %}>{{ net.name }}</option>{% endfor %}</select>
+      </div>
+      <div><label for="cpu">CPU Cores</label>
+        <select id="cpu" name="cpu"><option value="1">1 vCPU</option><option value="2">2 vCPU</option><option value="4">4 vCPU</option></select>
+      </div>
+      <div><label for="ram">RAM</label>
+        <select id="ram" name="ram"><option value="512">512 MB</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="4096">4 GB</option></select>
+      </div>
+      <div><label for="gpu">GPU (Simulated)</label>
+        <select id="gpu" name="gpu"><option value="none">None</option><option value="1">1× vGPU</option><option value="2">2× vGPU</option></select>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+      <div><label for="environment">Pre-configured Environment</label>
+        <select id="environment" name="environment">
+          <option value="none">None (bare OS)</option>
+          <option value="python-science">🐍 Python + NumPy/Pandas</option>
+          <option value="python-ml">🤖 Python + Scikit-learn</option>
+          <option value="data-tools">📊 Data Processing Tools</option>
+        </select>
+      </div>
+      <div><label for="auto_task">Auto-run after launch</label>
+        <select id="auto_task" name="auto_task">
+          <option value="none">None</option>
+          <option value="hello">Hello World test</option>
+          <option value="sysinfo">System info report</option>
+          <option value="benchmark">CPU benchmark</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">✨ Launch VM</button>
+  </form>
+</div>
+
+<!-- VM LIST CARD -->
+<div class="card" id="vm-card">
+  <h2>☁️ My Virtual Machines</h2>
+  {% if not vms %}<p class="empty">🌸 No VMs yet — launch one above!</p>
+  {% else %}
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>State</th><th>IP</th><th>Run a Task</th><th>Output</th><th></th></tr></thead>
+    <tbody>
+    {% for vm in vms %}
+    <tr>
+      <td>{{ vm.id }}</td>
+      <td style="font-weight:500">{{ vm.name }} {% if vm.gpu %}<span class="gpu-tag">🎮 GPU×{{ vm.gpu }}</span>{% endif %}</td>
+      <td><span class="badge {{ vm.state }}">{{ vm.state }}</span></td>
+      <td>{% if vm.ip %}<span class="ip-chip">{{ vm.ip }}</span>{% else %}—{% endif %}</td>
+      <td style="min-width:280px">
+        {% if vm.is_alpine and vm.state == 'RUNNING' %}
+        <div class="setup-box">
+          <span class="setup-label">⚠️ Alpine — Install Python First</span>
+          <form method="POST" action="/prepare_vm/{{ vm.id }}" style="display:inline">
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:8px">🔧 Install Python</button>
+          </form>
+        </div>
+        {% endif %}
+        {% if vm.can_run %}
+        <details>
+          <summary>📝 Write & run script</summary>
+          <form method="POST" action="/run_task/{{ vm.id }}">
+            <input type="hidden" name="vm_ip" value="{{ vm.ip }}">
+            <div style="margin-bottom:8px">
+              <label>SSH user</label>
+              <input name="ssh_user" value="{% if vm.is_alpine %}root{% else %}ubuntu{% endif %}" style="width:120px">
+            </div>
+            <div class="env-select">
+              <label>Quick script templates</label>
+              <select onchange="loadTemplate(this, this.closest('form').querySelector('textarea'))">
+                <option value="">— Custom script —</option>
+                <option value="hello">Hello World</option>
+                <option value="calc">Math computation</option>
+                <option value="sysinfo">System info</option>
+                <option value="data">Data processing</option>
+              </select>
+            </div>
+            <label>Python script</label>
+            <textarea name="script" rows="6" placeholder="print('Hello from the cloud! ✨')"></textarea>
+            <button type="submit" class="btn btn-success" style="margin-top:8px">▶ Run on VM</button>
+          </form>
+        </details>
+        {% elif vm.is_starting %}
+          <span style="color:var(--warn-text);font-size:12px" class="badge PENDING">⏳ Booting…</span>
+        {% else %}—{% endif %}
+      </td>
+      <td style="min-width:240px">
+        {% set t = vm.task %}
+        {% if t %}
+        <div class="task-box" id="out-{{ vm.id }}"><span class="task-{{ t.status }}">{{ t.output }}</span></div>
+        <a href="/download_output/{{ vm.id }}" class="btn btn-outline download-btn" style="margin-top:6px">📥 Download</a>
+        {% else %}<div class="task-box" id="out-{{ vm.id }}" style="opacity:.5">No task run yet</div>{% endif %}
+      </td>
+      <td><a href="/terminate/{{ vm.id }}" onclick="return confirm('Terminate VM {{ vm.id }}?')"><button class="btn btn-danger">🗑 End</button></a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+</div>
+
+<script>
+const TEMPLATES={
+  hello:"print('Hello from the cloud! ✨')\nprint('VM is working perfectly!')",
+  calc:"import math\nnums = list(range(1, 10001))\nprint('Sum:', sum(nums))\nprint('Mean:', sum(nums)/len(nums))\nprint('StdDev:', round(math.sqrt(sum((x-5000.5)**2 for x in nums)/len(nums)), 2))",
+  sysinfo:"import platform, os\nprint('=== System Info ===')\nprint('OS:', platform.platform())\nprint('CPU count:', os.cpu_count())\nprint('Architecture:', platform.machine())\ntry:\n    with open('/proc/meminfo') as f:\n        for line in f:\n            if 'MemTotal' in line or 'MemFree' in line: print(line.strip())\nexcept: print('Memory info unavailable')",
+  data:"import json, statistics\ndata = [23.1, 45.6, 12.3, 67.8, 34.5, 89.0, 56.7, 78.9, 11.2, 43.4]\nresult = {\n    'count': len(data),\n    'mean': round(statistics.mean(data), 2),\n    'median': round(statistics.median(data), 2),\n    'stdev': round(statistics.stdev(data), 2),\n    'min': min(data), 'max': max(data)\n}\nprint(json.dumps(result, indent=2))"
+};
+function loadTemplate(sel, ta){if(sel.value && TEMPLATES[sel.value]) ta.value=TEMPLATES[sel.value]}
+
+function pollTasks(){
+  document.querySelectorAll("[id^='out-']").forEach(box=>{
+    const vmId=box.id.replace("out-","");
+    if(box.innerText.trim()==="No task run yet") return;
+    fetch('/task_status/'+vmId).then(r=>r.json()).then(d=>{
+      if(!d||d.status==="idle") return;
+      const cls=d.status==="done"?"task-done":d.status==="error"?"task-error":"task-running";
+      box.innerHTML='<span class="'+cls+'">'+d.output+'</span>';
+    });
+  });
+}
+function autoRefresh(){
+  const a=document.activeElement;
+  if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')) return;
+  if(document.querySelector('details[open]')) return;
+  window.location.reload();
+}
+setInterval(pollTasks, 3000);
+setInterval(autoRefresh, 8000);
+</script>
+</body></html>

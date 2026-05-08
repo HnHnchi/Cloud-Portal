@@ -1,0 +1,6 @@
+{
+    "python.defaultInterpreterPath": "/home/osboxes/cloud-portal/venv/bin/python3",
+    "python.analysis.extraPaths": [
+        "/home/osboxes/cloud-portal/venv/lib/python3.12/site-packages"
+    ]
+}
